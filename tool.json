@@ -1,7 +1,7 @@
 {
   "id": "edge-map",
   "title": "Edge Map",
-  "description": "Map the Cloudflare centres that answer over IPv4 and IPv6. Zoom in by city, see which are in Canada and compare checks over time.",
+  "description": "Did the closest Cloudflare centre answer? Compare IPv4 and IPv6 on a world map, measure distances from your town and decode Canadian airport codes.",
   "category": "liminal-tools",
   "tags": [
     "cloudflare",

@@ -158,3 +158,11 @@ export function cityView({lat, lon}) {
   const south = Math.max(-90, Math.min(lat - 7, 76));
   return {west, east: west + 2 * halfWidth, south, north: south + 14};
 }
+
+// Great-circle distances between reference points, never estimates of network path length.
+export function kilometres(a,b) {
+  const rad = Math.PI/180;
+  const h = Math.sin((a.lat-b.lat)*rad/2)**2 +
+    Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*Math.sin((a.lon-b.lon)*rad/2)**2;
+  return 12742 * Math.asin(Math.sqrt(Math.min(1,h)));
+}

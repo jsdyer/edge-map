@@ -74,6 +74,24 @@ def build(root=ROOT):
         if re.search(r"\{\{[A-Z_]+\}\}", page):
             raise ValueError("Unresolved template placeholder in web/index.html")
         index.write_text(page, encoding="utf-8")
+        if slug == 'edge-map':
+            config = json.loads((stage / 'config.json').read_text())
+            url = 'https://coolcode.ca/edge-map/'
+            rows = []
+            for code, airport in sorted(config['airports'].items()):
+                city = escape(config['colos'][code]['city'])
+                rows.append(f'<li><h2>{code} · {city}</h2><a href="../?centre={code}#map-title">Locate {code} and compare nearby centres</a> · <a href="https://coolcode.ca/flightweather/airports/{airport}/">Look up the airport</a></li>')
+            guide = stage / 'canadian-codes'
+            guide.mkdir()
+            (guide / 'index.html').write_text(f"""<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Canadian Cloudflare location codes and airport names · Edge Map</title>
+<meta name="description" content="Decode YVR, YHZ, YYZ and other Canadian Cloudflare centre codes. Compare nearby locations and look up the airport behind each code.">
+<link rel="canonical" href="{url}canadian-codes/"><link rel="stylesheet" href="../style.css">{reporting['{{VISIT_COUNTER}}']}</head>
+<body data-tool-id="edge-map"><main><a href="../">← Edge Map</a><h1>What does that three-letter code mean?</h1>
+<p>If Edge Map says YVR over IPv4 and SEA over IPv6, the two requests reached centres labelled Vancouver and Seattle. A code identifies the centre that answered that request. It cannot tell you which cities the packets crossed.</p>
+<p>Cloudflare uses airport codes as location labels. The airport gives us a point to plot. The facility can be elsewhere in the area. Pick a Canadian example to compare distances or <a href="https://coolcode.ca/colocheck/">compare response times</a>.</p>
+<ul>{''.join(rows)}</ul><a href="https://www.cloudflare.com/network/">Cloudflare network</a> · <a href="/">CoolCode.ca</a></main></body></html>""",encoding='utf-8')
+            (stage/'sitemap.xml').write_text(f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>{url}</loc></url><url><loc>{url}canadian-codes/</loc></url></urlset>')
         (stage / ".nojekyll").touch()
         if output.exists():
             shutil.rmtree(output)

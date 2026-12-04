@@ -1,4 +1,4 @@
-import { parseTrace, describe, headline, maskIp, project, cityView, VIEWS, addEntry, historyEntry, drift, historyCsv, validateConfig, cleanHistory } from './model.mjs?v=world';
+import { kilometres, parseTrace, describe, headline, maskIp, project, cityView, VIEWS, addEntry, historyEntry, drift, historyCsv, validateConfig, cleanHistory } from './model.mjs?v=distance';
 
 const $ = selector => document.querySelector(selector);
 const SVG = 'http://www.w3.org/2000/svg';
@@ -118,6 +118,52 @@ function addMapLabels(root, markers, width, height) {
   }
 }
 
+const towns = {
+  langley:{city:'Langley, BC',lat:49.104,lon:-122.66},
+  halifax:{city:'Downtown Halifax',lat:44.648,lon:-63.575},
+  vancouver:{city:'Downtown Vancouver',lat:49.283,lon:-123.12},
+  toronto:{city:'Downtown Toronto',lat:43.653,lon:-79.384}
+};
+function reference() {
+  const key=$('#origin').value;
+  if(key!=='custom') return towns[key] || config.colos[key];
+  const lat=$('#latitude').valueAsNumber,lon=$('#longitude').valueAsNumber;
+  if(Math.abs(lat)<=90 && Math.abs(lon)<=180) return {lat,lon,city:'Your point'};
+}
+function comparePlaces(root,view,width,height,active,selected) {
+  const origin=reference(), list=$('#distances'), note=$('#distance-note');
+  list.replaceChildren();
+  $('#coords').hidden=$('#origin').value!=='custom';
+  if(!origin) {
+    note.textContent='Enter latitude from −90 to 90 and longitude from −180 to 180.';
+    return;
+  }
+  const ranked=Object.entries(config.colos).map(([code,c])=>({code,c,km:kilometres(origin,c)}))
+    .sort((a,b)=>a.km-b.km);
+  const shown=ranked.filter(({code},i)=>i<3 || active.has(code) || code===selected);
+  const scale=Math.max(1,...shown.map(r=>r.km));
+  const point=project(origin.lat,origin.lon,view,width,height);
+  if(point.inside) root.append(svg('circle',{cx:point.x,cy:point.y,r:11,fill:'none',stroke:'#c75110','stroke-width':3,'pointer-events':'none'}));
+  note.textContent='From '+origin.city+' · '+(point.inside?'orange ring on map':'outside this view')+
+    '. Showing the three nearest listed points, your selected centre and any mapped answers.';
+  for(const {code,c,km} of shown) {
+    const item=el('li'), jump=el('button',c.city+' ('+code+')',{type:'button',class:'jump'});
+    jump.onclick=()=>{focusCity(code);$('#view').focus();};
+    const versions=[...new Set(results.filter(r=>r.description?.colo===code).map(r=>r.description.version?'IPv'+r.description.version:'check'))];
+    item.append(jump,el('strong',Math.round(km).toLocaleString('en-CA')+' km'));
+    const bar=el('span',null,{class:'distance-bar'+(active.has(code)?' answered-bar':'')});
+    bar.style.width=(km/scale*100)+'%';
+    item.append(bar);
+    const marks=[shown[0].code===code?'Nearest listed point':'',code===selected?'Selected':'',
+      active.has(code)?'Answered over '+versions.join(' and '):''].filter(Boolean);
+    const caption=el('small',marks.join(' · '));
+    const airport=config.airports?.[code];
+    if(airport) caption.append(marks.length?' · ':'',el('a',code+' airport record',{href:'https://coolcode.ca/flightweather/airports/'+airport+'/'}));
+    item.append(caption);
+    list.append(item);
+  }
+}
+
 function renderMap() {
   if (!config) return;
   const selected = $('#view').value;
@@ -160,6 +206,7 @@ function renderMap() {
     if(on || code===selected) labels.push({...point,code});
   }
   addMapLabels(root,labels,width,height);
+  comparePlaces(root,view,width,height,active,selected);
   $('#map').replaceChildren(root);
   const summary=$('#map-summary');
   summary.replaceChildren();
@@ -185,6 +232,14 @@ function prepareMap() {
     cities.append(new Option(centreName(entry),entry[0]));
   }
   $('#view').append(cities);
+  const origin=$('#origin');
+  for(const [id,town] of Object.entries(towns)) origin.add(new Option(town.city+(id==='langley'?' (example)':''),id));
+  origin.add(new Option('Enter coordinates locally','custom'));
+  origin.append(cities.cloneNode(true));
+  origin.lastElementChild.label='Airport reference points';
+  const code=new URLSearchParams(location.search).get('centre');
+  if(Object.hasOwn(config.colos,code)){origin.value=code;$('#view').value=code;areaChosen=true;}
+  for(const input of [origin,$('#latitude'),$('#longitude')]) input.addEventListener('input',renderMap);
   renderMap();
   import('./countries.mjs').then(module=>{countries=module.countries;renderMap();})
     .catch(()=>{$('#boundary-error').hidden=false;});

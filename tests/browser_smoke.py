@@ -74,6 +74,13 @@ def main():
                 page.wait_for_selector("#map path.country", state="attached")
                 assert page.locator("#map path.country").count() > 170
                 assert set(page.locator("#map .label").all_text_contents()) == {"YVR", "SEA"}
+                assert "Answered over IPv" in page.inner_text("#distances")
+                page.select_option("#origin","custom")
+                page.fill("#latitude","44.65")
+                page.fill("#longitude","-63.57")
+                assert "Halifax" in page.locator("#distances li").first.inner_text()
+                assert "44.65" not in page.url
+                page.select_option("#origin","langley")
                 check_alignment(page)
                 page.locator("#map").screenshot(path=str(screenshots / "north.png"))
                 page.locator("#map circle.active.away").click()

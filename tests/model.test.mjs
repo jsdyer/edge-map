@@ -106,3 +106,10 @@ test('country outlines and city frames stay within the full map', async () => {
     assert.ok(project(c.lat,c.lon,box,800,420).inside);
   }
 });
+
+import { kilometres } from '../web/model.mjs';
+test('reference distances use the short way across the date line',()=>{
+  const a={lat:0,lon:179}, b={lat:0,lon:-179};
+  assert.equal(kilometres(a,a),0);
+  assert.equal(Math.round(kilometres(a,b)),222);
+});

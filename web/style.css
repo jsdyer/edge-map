@@ -109,3 +109,12 @@ a.button { display: inline-flex; align-items: center; padding: .65rem 1rem; min-
 @media(max-width:40rem){.map-controls label,.map-controls select{width:100%;margin-left:0}.map-controls select{display:block;max-width:none}.legend{gap:.25rem .9rem}}
 @media(prefers-color-scheme:dark){.warn{color:#ffb26f}}
 code { font-family: ui-monospace, monospace; font-size: .9em; }
+.origin-controls {display:flex;flex-wrap:wrap;gap:.7rem;align-items:center;margin-bottom:.6rem}
+.origin-controls :is(label,select,input,span){max-width:100%;min-width:0}
+.origin-controls input{width:9rem;padding:.45rem;font:inherit}
+#distances{padding:0;list-style:none}
+#distances li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.25rem .6rem;padding:.45rem 0;border-top:1px solid var(--line)}
+#distances button{justify-self:start;text-align:left;overflow-wrap:anywhere}
+#distances small,.distance-bar{grid-column:1/-1}
+.distance-bar{height:.48rem;background:#758b99;border-radius:.25rem}
+.answered-bar{background:#15895e}

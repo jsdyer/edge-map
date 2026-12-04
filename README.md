@@ -7,7 +7,7 @@ browser. Published at `coolcode.ca/edge-map/`.
 ## Using the tool
 
 <!-- coolcode:guide -->
-The large labelled dots show which Cloudflare centres answered your browser over IPv4 or IPv6. Choose World or North America, then select a dot or a city for a closer look. Locations use nearby airports. Turn on “Remember my results in this browser” to compare checks over time and download a CSV. Saved history excludes your IP address.
+Measure from Langley, another city or coordinates you enter locally. Compare the nearest airport points with the centres that answered, then follow a Canadian code to its airport record. The large labelled dots show which Cloudflare centres answered your browser over IPv4 or IPv6. Choose World or North America, then select a dot or a city for a closer look. Locations use nearby airports. Turn on “Remember my results in this browser” to compare checks over time and download a CSV. Saved history excludes your IP address.
 <!-- /coolcode:guide -->
 
 [Compare response times over IPv4 and IPv6 and save labelled network runs](https://coolcode.ca/colocheck/).
@@ -21,6 +21,8 @@ rather than guessing.
 The map plots each data centre at the airport it is named after. Cloudflare's
 exact facility locations are not published per city, so treat positions as
 approximate.
+
+The distance panel uses great-circle kilometres. Langley is an example. No location permission is requested and typed coordinates stay in memory. Town presets live in web/app.mjs. The airports dictionary in web/config.json maps Canadian centre codes to Flight Weather airport record IDs. Rebuild to refresh the Canadian code guide and sitemap.
 
 ## Expand or customize
 

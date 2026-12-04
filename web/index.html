@@ -6,8 +6,8 @@
   <meta name="description" content="{{DESCRIPTION}}">
   <title>Cloudflare Data Centre Map &amp; History · CoolCode</title>
   <link rel="canonical" href="https://coolcode.ca/edge-map/">
-  <link rel="stylesheet" href="./style.css?v=world">
-  <script type="module" src="./app.mjs?v=world"></script>
+  <link rel="stylesheet" href="./style.css?v=distance">
+  <script type="module" src="./app.mjs?v=distance"></script>
   {{VISIT_COUNTER}}
 </head>
 <body data-tool-id="{{TOOL_ID}}">
@@ -32,11 +32,19 @@
         <h2 id="map-title">Where did your requests land?</h2>
         <label>Map area <select id="view"><option value="north-america">North America</option><option value="world">World</option></select></label>
       </div>
-      <p class="map-tip">Choose a dot or a city in Map area for a closer look.</p>
+      <p class="map-tip">Choose a dot to zoom in. Compare the centres that answered with the ones closest to a place you choose.</p>
+      <div class="origin-controls"><label>Measure from <select id="origin"></select></label>
+        <span id="coords" hidden><label>Latitude <input id="latitude" type="number" step="any" min="-90" max="90"></label>
+        <label>Longitude <input id="longitude" type="number" step="any" min="-180" max="180"></label></span>
+        <a href="#nearby">See distances ↓</a></div>
       <div id="map" class="map" role="img" aria-label="Approximate locations of Cloudflare data centres"></div>
       <p id="boundary-error" role="status" hidden>Country outlines could not load. The dots still show approximate locations. Reload to try again.</p>
       <div class="legend"><span class="answered home" id="local-key"></span><span class="answered away" id="away-key">Answered elsewhere</span><span class="other">Other listed centres</span></div>
       <p id="map-summary" aria-live="polite"></p>
+      <h3 id="nearby">Did the closest centre answer?</h3>
+      <p id="distance-note" aria-live="polite"></p><ol id="distances"></ol>
+      <p>These are straight-line distances to airport reference points. Your provider’s routing can favour a more distant centre. Distance alone cannot tell you which is faster or where traffic travelled.</p>
+      <p><a href="./canadian-codes/">Decode Canadian centre names</a> · <a href="https://coolcode.ca/colocheck/">Measure response times</a> · <a href="https://coolcode.ca/ispreportcard/">Compare Canadian providers</a></p>
       <p class="small muted">Dots use the airports associated with each code. Facility locations are approximate. Small islands and some borders are simplified or omitted. <a href="https://www.naturalearthdata.com/downloads/110m-cultural-vectors/110m-admin-0-countries/">Natural Earth country outlines, 1:110m</a>.</p>
     </section>
 
