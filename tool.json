@@ -1,13 +1,16 @@
 {
   "id": "edge-map",
   "title": "Edge Map",
-  "description": "See which Cloudflare data centre serves your connection over IPv4 and IPv6, whether it is in Canada, and how it changes over time.",
+  "description": "Map the Cloudflare centres that answer over IPv4 and IPv6. Zoom in by city, see which are in Canada and compare checks over time.",
   "category": "liminal-tools",
   "tags": [
     "cloudflare",
     "cdn",
     "ipv6",
     "routing",
+    "world map",
+    "data centres",
+    "airport codes",
     "edge",
     "canada"
   ],

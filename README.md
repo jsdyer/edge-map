@@ -7,7 +7,7 @@ browser. Published at `coolcode.ca/edge-map/`.
 ## Using the tool
 
 <!-- coolcode:guide -->
-The page asks several Cloudflare endpoints for their /cdn-cgi/trace and shows which data centre (an airport code such as YVR or SEA) answered each one, over IPv4 and IPv6. If Cloudflare locates your IP in Canada but an edge outside Canada answered, it is flagged. Turn on "Remember my results in this browser" and come back over days to see whether your ISP's route to Cloudflare moves; the history stores data centre codes only, never your IP, and can be downloaded as CSV.
+The large labelled dots show which Cloudflare centres answered your browser over IPv4 or IPv6. Choose World or North America, then select a dot or a city for a closer look. Locations use nearby airports. Turn on “Remember my results in this browser” to compare checks over time and download a CSV. Saved history excludes your IP address.
 <!-- /coolcode:guide -->
 
 [Compare response times over IPv4 and IPv6 and save labelled network runs](https://coolcode.ca/colocheck/).
@@ -24,7 +24,9 @@ approximate.
 
 ## Expand or customize
 
-Everything is in `web/config.json`:
+The map uses simplified public domain [Natural Earth country outlines](https://www.naturalearthdata.com/downloads/110m-cultural-vectors/110m-admin-0-countries/) bundled with the page. No tile service is needed. To regenerate `web/countries.mjs`, download the [1:110m archive](https://naturalearth.s3.amazonaws.com/110m_cultural/ne_110m_admin_0_countries.zip) and run `python3 scripts/world.py /path/to/archive.zip` with GDAL installed. The script pins the reviewed archive checksum. Review any new version and run the browser tests before replacing it.
+
+Connection settings live in `web/config.json`.
 
 | Setting | Meaning |
 | --- | --- |

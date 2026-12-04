@@ -20,6 +20,16 @@ class Handler(SimpleHTTPRequestHandler):
         pass
 
 
+def check_alignment(page):
+    assert page.evaluate("""() => {
+        const canada = [...document.querySelectorAll('#map path.country')].find(p => p.textContent === 'Canada');
+        const winnipeg = [...document.querySelectorAll('#map circle')].find(p => p.textContent.includes('(YWG)'));
+        const centre = new DOMPoint(winnipeg.cx.baseVal.value, winnipeg.cy.baseVal.value);
+        const point = centre.matrixTransform(winnipeg.getCTM()).matrixTransform(canada.getCTM().inverse());
+        return canada.isPointInFill(point);
+    }"""), "Winnipeg should land inside Canada's outline"
+
+
 def main():
     screenshots = ROOT / "browser-checks"
     screenshots.mkdir(exist_ok=True)
@@ -61,6 +71,15 @@ def main():
                 page.locator("#show-ip").check()
                 assert "24.84.10.20" in page.locator("#results").inner_text()
                 assert page.locator("#map circle.active").count() == 2
+                page.wait_for_selector("#map path.country", state="attached")
+                assert page.locator("#map path.country").count() > 170
+                assert set(page.locator("#map .label").all_text_contents()) == {"YVR", "SEA"}
+                check_alignment(page)
+                page.locator("#map").screenshot(path=str(screenshots / "north.png"))
+                page.locator("#map circle.active.away").click()
+                assert page.input_value("#view") == "SEA"
+                assert "Seattle" in page.inner_text("#map-summary")
+                page.locator("#map").screenshot(path=str(screenshots / "close.png"))
                 page.locator("#remember").check()
                 page.locator("#rerun").click()
                 page.wait_for_selector("#history:not([hidden])")
@@ -71,12 +90,18 @@ def main():
                 stored = page.evaluate("localStorage.getItem('coolcode:edge-map:history')")
                 assert "24.84" not in stored and "2001:569" not in stored
                 page.locator("#view").select_option("world")
+                check_alignment(page)
+                page.locator("#map").screenshot(path=str(screenshots / "world.png"))
                 page.screenshot(path=str(screenshots / "desktop.png"), full_page=True)
                 page.locator("#remember").uncheck()
                 assert page.evaluate("localStorage.getItem('coolcode:edge-map:history')") is None
                 page.set_viewport_size({"width": 390, "height": 844})
                 assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
                 page.screenshot(path=str(screenshots / "mobile.png"), full_page=True)
+                page.set_viewport_size({"width":320,"height":740})
+                page.select_option("#view","YVR")
+                assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+                assert page.locator("#map path.country").count()>170
                 assert not errors, errors
                 browser.close()
             print("Browser checks passed: traces, detour headline, IP masking, map, history, mobile layout")

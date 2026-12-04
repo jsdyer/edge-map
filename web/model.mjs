@@ -68,8 +68,8 @@ export function project(lat, lon, view, width, height) {
 }
 
 export const VIEWS = {
-  'north-america': { west: -170, east: -50, north: 72, south: 12 },
-  world: { west: -180, east: 180, north: 75, south: -60 },
+  'north-america': { west: -170, east: -50, north: 81, south: 8 },
+  world: { west: -180, east: 180, north: 90, south: -90 },
 };
 
 export function addEntry(history, entry, limit) {
@@ -148,4 +148,13 @@ export function cleanHistory(value, limit = 365) {
       .filter(([id,r]) => /^[a-z0-9-]+$/.test(id) && /^[A-Z]{3}$/.test(r?.colo ?? ''))
       .map(([id,r]) => [id, {colo:r.colo, version:[4,6].includes(r.version)?r.version:null,
         loc:/^[A-Z]{2}$/.test(r.loc ?? '')?r.loc:null, http:typeof r.http==='string'?r.http.slice(0,20):null}]))})).slice(-limit);
+}
+
+
+// A close-up covers a region around the airport. Keep the frame inside the world extent.
+export function cityView({lat, lon}) {
+  const halfWidth = Math.min(30, 10 / Math.max(.1, Math.cos(lat * Math.PI / 180)));
+  const west = Math.max(-180, Math.min(lon - halfWidth, 180 - 2 * halfWidth));
+  const south = Math.max(-90, Math.min(lat - 7, 76));
+  return {west, east: west + 2 * halfWidth, south, north: south + 14};
 }

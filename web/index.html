@@ -6,8 +6,8 @@
   <meta name="description" content="{{DESCRIPTION}}">
   <title>Cloudflare Data Centre Map &amp; History · CoolCode</title>
   <link rel="canonical" href="https://coolcode.ca/edge-map/">
-  <link rel="stylesheet" href="./style.css">
-  <script type="module" src="./app.mjs"></script>
+  <link rel="stylesheet" href="./style.css?v=world">
+  <script type="module" src="./app.mjs?v=world"></script>
   {{VISIT_COUNTER}}
 </head>
 <body data-tool-id="{{TOOL_ID}}">
@@ -23,24 +23,32 @@
       <p id="headline" class="headline-text" role="status" aria-live="polite">Asking Cloudflare…</p>
       <div class="actions">
         <button id="rerun" disabled type="button">Check again</button>
-        <label class="inline"><input type="checkbox" id="show-ip"> Show my IP address</label>
+        <a href="#results-title">See endpoint details ↓</a>
       </div>
+    </section>
+
+    <section aria-labelledby="map-title">
+      <div class="map-controls">
+        <h2 id="map-title">Where did your requests land?</h2>
+        <label>Map area <select id="view"><option value="north-america">North America</option><option value="world">World</option></select></label>
+      </div>
+      <p class="map-tip">Choose a dot or a city in Map area for a closer look.</p>
+      <div id="map" class="map" role="img" aria-label="Approximate locations of Cloudflare data centres"></div>
+      <p id="boundary-error" role="status" hidden>Country outlines could not load. The dots still show approximate locations. Reload to try again.</p>
+      <div class="legend"><span class="answered home" id="local-key"></span><span class="answered away" id="away-key">Answered elsewhere</span><span class="other">Other listed centres</span></div>
+      <p id="map-summary" aria-live="polite"></p>
+      <p class="small muted">Dots use the airports associated with each code. Facility locations are approximate. Small islands and some borders are simplified or omitted. <a href="https://www.naturalearthdata.com/downloads/110m-cultural-vectors/110m-admin-0-countries/">Natural Earth country outlines, 1:110m</a>.</p>
+    </section>
+
+    <section aria-labelledby="results-title">
+      <h2 id="results-title" tabindex="-1">Endpoint details</h2>
+      <label class="inline"><input type="checkbox" id="show-ip"> Show my IP address</label>
       <div class="table-wrap">
         <table id="results">
           <thead><tr><th scope="col">Endpoint</th><th scope="col">Data centre</th><th scope="col">Your IP</th><th scope="col">Connection</th></tr></thead>
           <tbody></tbody>
         </table>
       </div>
-    </section>
-
-    <section aria-labelledby="map-title">
-      <h2 id="map-title">Map</h2>
-      <div class="row filters">
-        <label for="view" class="visually-hidden">Map area</label>
-        <select id="view"><option value="north-america">North America</option><option value="world">World</option></select>
-      </div>
-      <div id="map" class="map" role="img" aria-label="Cloudflare data centres, with the ones serving you highlighted"></div>
-      <p class="muted">Points are the airports Cloudflare names its data centres after. Highlighted points served you in this check.</p>
     </section>
 
     <section aria-labelledby="history-title">

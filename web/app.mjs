@@ -1,4 +1,4 @@
-import { parseTrace, describe, headline, maskIp, project, VIEWS, addEntry, historyEntry, drift, historyCsv, validateConfig, cleanHistory } from './model.mjs';
+import { parseTrace, describe, headline, maskIp, project, cityView, VIEWS, addEntry, historyEntry, drift, historyCsv, validateConfig, cleanHistory } from './model.mjs?v=world';
 
 const $ = selector => document.querySelector(selector);
 const SVG = 'http://www.w3.org/2000/svg';
@@ -87,38 +87,114 @@ function renderResults() {
   }
 }
 
+let countries = [];
+let areaChosen = false;
+const centreName = ([code, c]) => `${c.city}, ${countryName(c.country)} (${code})`;
+function focusCity(code) {
+  areaChosen = true;
+  $('#view').value = code;
+  renderMap();
+}
+
+function addMapLabels(root, markers, width, height) {
+  // Place labels away from other answers, especially nearby pairs such as YVR and SEA.
+  const boxes = [];
+  for (const {x,y,code} of markers) {
+    const positions = [[13,0],[-13,0],[13,-26],[-13,-26],[13,26],[-13,26],[13,-52],[-13,-52],[13,52],[-13,52]];
+    for (const [dx,dy] of positions) {
+      const left=x+dx-(dx<0?34:0), top=y+dy-10;
+      if(left<2 || left+34>width-2 || top<2 || top+20>height-2) continue;
+      if(boxes.some(([a,b])=>Math.abs(left-a)<38 && Math.abs(top-b)<23)) continue;
+      if(markers.some(p=>p.x>left-10 && p.x<left+44 && p.y>top-10 && p.y<top+30)) continue;
+      boxes.push([left,top]);
+      const group=svg('g',{'pointer-events':'none'});
+      if(dy) group.append(svg('line',{x1:x,y1:y,x2:x+dx,y2:y+dy,class:'leader'}));
+      const label=svg('text',{x:left+17,y:top+15,'text-anchor':'middle',class:'label'});
+      label.textContent=code;
+      group.append(svg('rect',{x:left,y:top,width:34,height:20,rx:3,class:'tag-bg'}),label);
+      root.append(group);
+      break;
+    }
+  }
+}
+
 function renderMap() {
   if (!config) return;
-  const width = 800, height = 420;
-  const view = VIEWS[$('#view').value];
-  const root = svg('svg', { viewBox: `0 0 ${width} ${height}` });
-  root.append(svg('rect', { x: 0, y: 0, width, height, class: 'sea' }));
-  for (let lon = Math.ceil(view.west / 30) * 30; lon <= view.east; lon += 30) {
-    const { x } = project(0, lon, view, width, height);
-    root.append(svg('line', { x1: x, y1: 0, x2: x, y2: height, class: 'grid' }));
+  const selected = $('#view').value;
+  const focus = config.colos[selected];
+  const view = focus ? cityView(focus) : VIEWS[selected];
+  const width = Math.max(220, $('#map').clientWidth);
+  const height = Math.round(width * (selected === 'world' ? .5 : .65));
+  const root = svg('svg', {viewBox:`0 0 ${width} ${height}`});
+  root.append(svg('rect', {width,height,class:'sea'}));
+  const land = svg('g',{transform:`scale(${width/(view.east-view.west)} ${height/(view.north-view.south)}) translate(${-view.west} ${view.north}) scale(.01)`});
+  for (const [name,d] of countries) {
+    const path=svg('path',{d,class:'country','fill-rule':'evenodd','vector-effect':'non-scaling-stroke'});
+    const title=svg('title');
+    title.textContent=name;
+    path.append(title);
+    land.append(path);
   }
-  for (let lat = Math.ceil(view.south / 15) * 15; lat <= view.north; lat += 15) {
-    const { y } = project(lat, 0, view, width, height);
-    root.append(svg('line', { x1: 0, y1: y, x2: width, y2: y, class: 'grid' }));
+  root.append(land);
+  if (selected==='north-america') {
+    for(const [name,lat,lon] of [['Canada',60,-108],['United States',39,-104],['Mexico',25,-106]]){
+      const {x,y}=project(lat,lon,view,width,height);
+      const label=svg('text',{x,y,class:'country-name','text-anchor':'middle'});
+      label.textContent=name;
+      root.append(label);
+    }
   }
   const active = new Set(results.filter(r => r.description).map(r => r.description.colo));
   const entries = Object.entries(config.colos).sort(([a], [b]) => active.has(a) - active.has(b));
+  const labels=[];
   for (const [code, colo] of entries) {
     const point = project(colo.lat, colo.lon, view, width, height);
     if (!point.inside) continue;
     const on = active.has(code);
-    const dot = svg('circle', { cx: point.x, cy: point.y, r: on ? 7 : 3, class: `colo ${colo.country === config.home_country ? 'home' : 'away'}${on ? ' active' : ''}` });
-    const title = document.createElementNS(SVG, 'title');
-    title.textContent = `${code} ${colo.city}, ${colo.country}`;
+    const dot = svg('circle', {cx:point.x,cy:point.y,r:on?7:3.7,class:`colo ${colo.country===config.home_country?'home':'away'}${on?' active':''}`});
+    const title=svg('title');
+    title.textContent=centreName([code,colo])+(on?' · Answered this check':'');
     dot.append(title);
+    dot.addEventListener('click',()=>focusCity(code));
     root.append(dot);
-    if (on) {
-      const label = svg('text', { x: point.x + 10, y: point.y + 4, class: 'label' });
-      label.textContent = code;
-      root.append(label);
-    }
+    if(on || code===selected) labels.push({...point,code});
   }
+  addMapLabels(root,labels,width,height);
   $('#map').replaceChildren(root);
+  const summary=$('#map-summary');
+  summary.replaceChildren();
+  if(focus) summary.append(el('strong',centreName([selected,focus])+(active.has(selected)?' answered this check.':' is a reference point in this check.')));
+  if(active.size){
+    summary.append(' Centres that answered ');
+    for(const code of active){
+      const c=config.colos[code];
+      if(!c){summary.append(` ${code} (location unknown) `);continue;}
+      const jump=el('button',centreName([code,c]),{type:'button',class:'jump'});
+      jump.onclick=()=>{focusCity(code);$('#view').focus();};
+      summary.append(jump);
+    }
+  }else if(results.length) summary.append(' No centres answered this check.');
+  $('#map').setAttribute('aria-label',`Cloudflare centres in ${$('#view').selectedOptions[0].textContent}. ${summary.textContent}`);
+}
+
+function prepareMap() {
+  $('#local-key').textContent='Answered in '+countryName(config.home_country);
+  $('#away-key').textContent='Answered outside '+countryName(config.home_country);
+  const cities=el('optgroup',null,{label:'Closer look by city'});
+  for(const entry of Object.entries(config.colos).sort((a,b)=>a[1].city.localeCompare(b[1].city))){
+    cities.append(new Option(centreName(entry),entry[0]));
+  }
+  $('#view').append(cities);
+  renderMap();
+  import('./countries.mjs').then(module=>{countries=module.countries;renderMap();})
+    .catch(()=>{$('#boundary-error').hidden=false;});
+  if(typeof ResizeObserver==='function'){
+    let previous=$('#map').clientWidth;
+    new ResizeObserver(()=>{
+      const width=$('#map').clientWidth;
+      if(width!==previous){previous=width;renderMap();}
+    }).observe($('#map'));
+  }
 }
 
 function renderHistory() {
@@ -155,18 +231,25 @@ async function check() {
   $('#headline').textContent = 'Asking Cloudflare…';
   results = await Promise.all(config.endpoints.map(fetchTrace));
   renderResults();
+  if(!areaChosen){
+    const outside=results.some(r=>{
+      const c=config.colos[r.description?.colo];
+      return c && !project(c.lat,c.lon,VIEWS['north-america'],1,1).inside;
+    });
+    $('#view').value=outside?'world':'north-america';
+  }
+  $('#rerun').disabled=false;
   renderMap();
   if ($('#remember').checked && results.some(r => r.description)) {
     const entry = historyEntry(new Date().toISOString(), results);
     storage.set(KEYS.history, addEntry(cleanHistory(storage.get(KEYS.history, []), config.history_limit), entry, config.history_limit));
   }
   renderHistory();
-  $('#rerun').disabled = false;
 }
 
 $('#rerun').addEventListener('click', check);
 $('#show-ip').addEventListener('change', renderResults);
-$('#view').addEventListener('change', renderMap);
+$('#view').addEventListener('change',()=>{areaChosen=true;renderMap();});
 $('#remember').addEventListener('change', () => {
   if ($('#remember').checked) storage.set(KEYS.remember, true);
   else { storage.remove(KEYS.remember); storage.remove(KEYS.history); }
@@ -180,6 +263,7 @@ try {
   config = validateConfig(await response.json());
   $('#remember').checked = storage.get(KEYS.remember, false) === true;
   $('#rerun').disabled = false;
+  prepareMap();
   await check();
 } catch {
   $('#headline').textContent = 'The tool settings could not be loaded. Reload the page.';

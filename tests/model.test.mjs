@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { parseTrace, describe, headline, maskIp, project, VIEWS, addEntry, historyEntry, drift, historyCsv, validateConfig, ipVersion, cleanHistory } from '../web/model.mjs';
+import { parseTrace, describe, headline, maskIp, project, cityView, VIEWS, addEntry, historyEntry, drift, historyCsv, validateConfig, ipVersion, cleanHistory } from '../web/model.mjs';
 
 const config = JSON.parse(readFileSync(new URL('../web/config.json', import.meta.url)));
 const TRACE = 'fl=123f45\nh=1.1.1.1\nip=24.84.10.20\nts=1764000000.123\nvisit_scheme=https\nuag=Mozilla/5.0\ncolo=SEA\nsliver=none\nhttp=http/3\nloc=CA\ntls=TLSv1.3\nsni=off\nwarp=off\ngateway=off\nrbi=off\nkex=X25519MLKEM768\n';
@@ -91,4 +91,18 @@ test('restored history validates structure and strips IP addresses', () => {
   assert.deepEqual(cleanHistory({bad:true}), []);
   const list=cleanHistory([{at:'2026-11-23T00:00:00Z',ip:'1.2.3.4',results:{ipv4:{colo:'YVR',ip:'1.2.3.4'}}}]);
   assert.equal(list.length,1);assert.ok(!JSON.stringify(list).includes('1.2.3.4'));
+});
+
+test('country outlines and city frames stay within the full map', async () => {
+  const {countries}=await import('../web/countries.mjs');
+  assert.ok(countries.length>170 && countries.some(([name])=>name==='Canada'));
+  for(const [name,shape] of countries){
+    assert.ok(name);
+    assert.match(shape,/^M[0-9, MZ-]+Z$/);
+  }
+  for(const c of [...Object.values(config.colos),{lat:89,lon:179},{lat:-89,lon:-179}]){
+    const box=cityView(c);
+    assert.ok(box.west>=-180 && box.east<=180 && box.north<=90 && box.south>=-90);
+    assert.ok(project(c.lat,c.lon,box,800,420).inside);
+  }
 });

@@ -81,11 +81,31 @@ a.button { display: inline-flex; align-items: center; padding: .65rem 1rem; min-
 .code.home { background: var(--accent); color: #17201c; }
 .code.away { background: #f2e2a6; color: #4a3b00; }
 .map svg { width: 100%; height: auto; display: block; border: 1px solid var(--line); }
-.map .sea { fill: var(--paper); }
-.map .grid { stroke: var(--line); stroke-width: .5; opacity: .6; }
-.map .colo { fill: var(--muted); opacity: .55; }
-.map .colo.home { fill: #4d7a1d; }
-.map .colo.active { opacity: 1; stroke: var(--ink); stroke-width: 2; }
-.map .colo.active.away { fill: #ca6c1b; }
-.map .label { fill: var(--ink); font: 700 14px ui-monospace, monospace; }
+#map-title,.map-controls label{margin:0}
+.map-controls,.legend,#map-summary{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem 1.1rem}
+.map-controls{justify-content:space-between}
+.map-controls label{min-width:0;max-width:100%}
+.map-controls select{margin-left:.4rem;max-width:min(100%,20rem)}
+.map-tip{margin:.4rem 0 .75rem}
+.map .sea{fill:#c4e3ea}
+.map .country{fill:#fff6d9;stroke:#758080;stroke-width:.75;stroke-linejoin:round}
+.map .country:hover{fill:#efddb2}
+.map .country-name{fill:#5f6053;font:600 clamp(10px,1.35vw,16px) Georgia,serif;letter-spacing:.06em;paint-order:stroke;stroke:#fff6d9;stroke-width:3px;pointer-events:none}
+.map .colo{fill:#334758;stroke:white;stroke-width:1;cursor:zoom-in}
+.map .colo:hover{stroke:#101616;stroke-width:2}
+.map .colo.active{fill:#88cb4b;stroke:#142520;stroke-width:2.5}
+.map .colo.active.away{fill:#ff983e}
+.map .tag-bg{fill:#122c36}
+.map .leader{stroke:#122c36;stroke-width:1.2}
+.map .label{fill:white;font:700 14px ui-monospace,monospace}
+.legend{margin-top:.55rem;font-size:.9rem}
+.legend span{display:inline-flex;align-items:center;gap:.4rem}
+.legend span::before{content:"";width:.73rem;height:.73rem;border-radius:50%;background:#88cb4b;border:2px solid #142520;box-shadow:0 0 0 1px var(--line)}
+.legend .away::before{background:#ff983e}
+.legend .other::before{width:.42rem;height:.42rem;border:1px solid white;background:#334758}
+#map-summary{gap:.35rem .6rem;margin:.8rem 0}
+.jump{background:transparent;color:var(--ink);padding:.35rem .7rem;text-decoration:underline;text-underline-offset:.2em}
+.actions{align-items:center}
+@media(max-width:40rem){.map-controls label,.map-controls select{width:100%;margin-left:0}.map-controls select{display:block;max-width:none}.legend{gap:.25rem .9rem}}
+@media(prefers-color-scheme:dark){.warn{color:#ffb26f}}
 code { font-family: ui-monospace, monospace; font-size: .9em; }
