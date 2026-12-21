@@ -10,11 +10,17 @@ browser. Published at `coolcode.ca/edge-map/`.
 Measure from Langley, another city or coordinates you enter locally. Compare the nearest airport points with the centres that answered, then follow a Canadian code to its airport record. The large labelled dots show which Cloudflare centres answered your browser over IPv4 or IPv6. Choose World or North America, then select a dot or a city for a closer look. Locations use nearby airports. Turn on “Remember my results in this browser” to compare checks over time and download a CSV. Saved history excludes your IP address.
 <!-- /coolcode:guide -->
 
+Choose **Keep this check** to hold just the centre codes in the open page.
+Try another connection, then choose **Check again**. The comparison counts
+only endpoints that answered both times. Clear it or reload to forget the
+kept codes. This works with history off. After zooming, **Show all answers**
+returns to the overview without sending another request.
+
 [Compare response times over IPv4 and IPv6 and save labelled network runs](https://coolcode.ca/colocheck/).
 
 Each endpoint can fail on its own: the IPv6 one fails on networks without IPv6,
 and **This page's own domain** only answers when coolcode.ca is proxied through
-Cloudflare (on plain GitHub Pages it shows "not served through Cloudflare").
+Cloudflare (on plain GitHub Pages it shows "trace unavailable at this URL").
 Browsers or extensions can also refuse a cross-site request; the table says so
 rather than guessing.
 

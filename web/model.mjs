@@ -166,3 +166,21 @@ export function kilometres(a,b) {
     Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*Math.sin((a.lon-b.lon)*rad/2)**2;
   return 12742 * Math.asin(Math.sqrt(Math.min(1,h)));
 }
+
+// Match by endpoint ID, even if the list order differs. Omit all trace fields.
+export function compareCodes(codes, results, pending = false) {
+  let comparable = 0;
+  let changed = 0;
+  const pairs = results.map(({endpoint, description}) => {
+    const before = codes.get(endpoint.id);
+    const after = pending ? null : description?.colo;
+    let change = pending ? 'Waiting' : 'No pair';
+    if (before && after) {
+      comparable++;
+      if (before !== after) changed++;
+      change = before === after ? 'Same' : 'Changed';
+    }
+    return {label: endpoint.label, before, after, change};
+  });
+  return {pairs, comparable, changed};
+}

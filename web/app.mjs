@@ -1,10 +1,12 @@
-import { kilometres, parseTrace, describe, headline, maskIp, project, cityView, VIEWS, addEntry, historyEntry, drift, historyCsv, validateConfig, cleanHistory } from './model.mjs?v=distance';
+import { compareCodes, kilometres, parseTrace, describe, headline, maskIp, project, cityView, VIEWS, addEntry, historyEntry, drift, historyCsv, validateConfig, cleanHistory } from './model.mjs?v=globe';
 
 const $ = selector => document.querySelector(selector);
 const SVG = 'http://www.w3.org/2000/svg';
 const KEYS = { history: 'coolcode:edge-map:history', remember: 'coolcode:edge-map:remember' };
 let config = null;
 let results = [];
+let kept = null;
+let checks = 0;
 let csvUrl = null;
 let storageFailed = false;
 
@@ -77,7 +79,7 @@ function renderResults() {
   const head = headline(results, config.home_country);
   const text = $('#headline');
   if (!head) {
-    text.textContent = 'No Cloudflare endpoint answered. Check your connection or browser extensions, then check again.';
+    text.textContent = 'No Cloudflare trace was available. You can still explore the map.';
   } else if (head.detours.length) {
     text.textContent = `Not in ${countryName(config.home_country)}: ${head.detours.join(', ')} answered from outside the country (${head.colos.join(', ')}).`;
   } else if (head.allHome) {
@@ -144,8 +146,12 @@ function comparePlaces(root,view,width,height,active,selected) {
   const scale=Math.max(1,...shown.map(r=>r.km));
   const point=project(origin.lat,origin.lon,view,width,height);
   if(point.inside) root.append(svg('circle',{cx:point.x,cy:point.y,r:11,fill:'none',stroke:'#c75110','stroke-width':3,'pointer-events':'none'}));
-  note.textContent='From '+origin.city+' · '+(point.inside?'orange ring on map':'outside this view')+
-    '. Showing the three nearest listed points, your selected centre and any mapped answers.';
+  const nearest=ranked[0];
+  if (!nearest) { note.textContent='No centres are listed.'; return; }
+  const status=!active.size?'No answers to compare.'
+    : active.has(nearest.code)?'It answered this check.':'It did not appear in the replies.';
+  note.textContent=nearest.c.city+' ('+nearest.code+') is closest to '+origin.city+'. '+status+
+    (point.inside?'':' Your starting point is outside this view.');
   for(const {code,c,km} of shown) {
     const item=el('li'), jump=el('button',c.city+' ('+code+')',{type:'button',class:'jump'});
     jump.onclick=()=>{focusCity(code);$('#view').focus();};
@@ -280,20 +286,71 @@ function renderHistory() {
   }
 }
 
+function showOverview() {
+  const outside = results.some(r => {
+    const c = config.colos[r.description?.colo];
+    return c && !project(c.lat, c.lon, VIEWS['north-america'], 1, 1).inside;
+  });
+  $('#view').value = outside ? 'world' : 'north-america';
+}
+
+// Only codes are held, in this page's memory. Missing replies are never changes.
+function renderComparison() {
+  const pending = kept?.check === checks;
+  $('#keep').disabled = pending || $('#rerun').disabled || !results.some(r => r.description);
+  $('#keep').textContent = kept ? 'Keep latest instead' : 'Keep this check';
+  $('#comparison').hidden = !kept;
+  $('#pairs').replaceChildren();
+  if (!kept) {
+    $('#summary').textContent = '';
+    return;
+  }
+  const {pairs, comparable, changed} = compareCodes(kept.codes, results, pending);
+  for (const {label, before, after, change} of pairs) {
+    const row = el('tr', null, {class: change === 'Changed' ? 'changed' : ''});
+    row.append(el('th', label, {scope: 'row'}), el('td', before || '—'),
+      el('td', after || '—'), el('td', change));
+    $('#pairs').append(row);
+  }
+  $('#summary').textContent = pending ? 'Try another connection, then choose Check again. Reloading clears this comparison.'
+    : comparable ? `${changed} of ${comparable} comparable endpoints changed data centres. Only endpoints that answered both times count.`
+      : 'No endpoint answered both times. Check again to keep comparing.';
+}
+
+$('#keep').addEventListener('click', () => {
+  kept = {check: checks, codes: new Map(results.map(r => [r.endpoint.id, r.description?.colo]))};
+  renderComparison();
+  $('#rerun').focus();
+});
+$('#discard').addEventListener('click', () => {
+  kept = null;
+  renderComparison();
+  ($('#keep:enabled') || $('#rerun')).focus();
+});
+$('#overview').addEventListener('click', () => {
+  if (!config) return;
+  areaChosen = false;
+  showOverview();
+  renderMap();
+  $('#view').focus();
+});
+
 async function check() {
   if (!config || $('#rerun').disabled) return;
   $('#rerun').disabled = true;
+  $('#keep').disabled = true;
+  $('#coverage').textContent = '';
   $('#headline').textContent = 'Asking Cloudflare…';
   results = await Promise.all(config.endpoints.map(fetchTrace));
   renderResults();
-  if(!areaChosen){
-    const outside=results.some(r=>{
-      const c=config.colos[r.description?.colo];
-      return c && !project(c.lat,c.lon,VIEWS['north-america'],1,1).inside;
-    });
-    $('#view').value=outside?'world':'north-america';
-  }
-  $('#rerun').disabled=false;
+  checks++;
+  if (!areaChosen) showOverview();
+  $('#overview').textContent = results.some(r => config.colos[r.description?.colo]) ? 'Show all answers' : 'Reset map';
+  $('#rerun').disabled = false;
+  const answers = results.filter(r => r.description).length;
+  $('#coverage').textContent = `${answers} of ${results.length} endpoints answered.` +
+    (answers < results.length ? ' See endpoint details for missing replies.' : '');
+  renderComparison();
   renderMap();
   if ($('#remember').checked && results.some(r => r.description)) {
     const entry = historyEntry(new Date().toISOString(), results);

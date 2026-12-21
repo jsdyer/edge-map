@@ -87,6 +87,11 @@ def main():
                 assert page.input_value("#view") == "SEA"
                 assert "Seattle" in page.inner_text("#map-summary")
                 page.locator("#map").screenshot(path=str(screenshots / "close.png"))
+                page.click("#overview")
+                assert page.input_value("#view") == "north-america"
+                page.click("#keep")
+                assert "Try another connection" in page.inner_text("#summary")
+                assert "24.84" not in page.inner_text("#comparison")
                 page.locator("#remember").check()
                 page.locator("#rerun").click()
                 page.wait_for_selector("#history:not([hidden])")
@@ -94,6 +99,8 @@ def main():
                 page.locator("#rerun").click()
                 page.wait_for_function("document.querySelector('#history-summary').textContent.startsWith('2 checks')")
                 assert "SEA ×1, YVR ×1" in page.locator("#history").inner_text()
+                assert "1 of 2" in page.inner_text("#summary"), page.inner_text("#comparison")
+                assert "No pair" in page.inner_text("#pairs")
                 stored = page.evaluate("localStorage.getItem('coolcode:edge-map:history')")
                 assert "24.84" not in stored and "2001:569" not in stored
                 page.locator("#view").select_option("world")
@@ -109,6 +116,7 @@ def main():
                 page.select_option("#view","YVR")
                 assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
                 assert page.locator("#map path.country").count()>170
+                assert page.locator("#results").evaluate("table => table.scrollWidth <= table.parentElement.clientWidth")
                 assert not errors, errors
                 browser.close()
             print("Browser checks passed: traces, detour headline, IP masking, map, history, mobile layout")

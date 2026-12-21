@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { parseTrace, describe, headline, maskIp, project, cityView, VIEWS, addEntry, historyEntry, drift, historyCsv, validateConfig, ipVersion, cleanHistory } from '../web/model.mjs';
+import { compareCodes, parseTrace, describe, headline, maskIp, project, cityView, VIEWS, addEntry, historyEntry, drift, historyCsv, validateConfig, ipVersion, cleanHistory } from '../web/model.mjs';
 
 const config = JSON.parse(readFileSync(new URL('../web/config.json', import.meta.url)));
 const TRACE = 'fl=123f45\nh=1.1.1.1\nip=24.84.10.20\nts=1764000000.123\nvisit_scheme=https\nuag=Mozilla/5.0\ncolo=SEA\nsliver=none\nhttp=http/3\nloc=CA\ntls=TLSv1.3\nsni=off\nwarp=off\ngateway=off\nrbi=off\nkex=X25519MLKEM768\n';
@@ -112,4 +112,18 @@ test('reference distances use the short way across the date line',()=>{
   const a={lat:0,lon:179}, b={lat:0,lon:-179};
   assert.equal(kilometres(a,a),0);
   assert.equal(Math.round(kilometres(a,b)),222);
+});
+
+test('kept comparisons count matched replies only, with no private trace fields', () => {
+  const kept = new Map([['v4','YVR'], ['v6','SEA'], ['missing','YYZ']]);
+  const replies = ['v6','v4','extra','missing'].map(id => ({
+    endpoint: {id, label:id}, trace: {ip:'192.0.2.1'},
+    description: id === 'missing' ? null : {colo:'YVR'}
+  }));
+  const comparison = compareCodes(kept, replies);
+  assert.equal(comparison.comparable, 2);
+  assert.equal(comparison.changed, 1);
+  assert.deepEqual(comparison.pairs.map(p => p.change), ['Changed','Same','No pair','No pair']);
+  assert.equal(compareCodes(kept, replies, true).comparable, 0);
+  assert.ok(!JSON.stringify(comparison).includes('192.0.2.1'));
 });

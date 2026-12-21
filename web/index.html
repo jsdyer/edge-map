@@ -6,43 +6,117 @@
   <meta name="description" content="{{DESCRIPTION}}">
   <title>Cloudflare Data Centre Map &amp; History · CoolCode</title>
   <link rel="canonical" href="https://coolcode.ca/edge-map/">
-  <link rel="stylesheet" href="./style.css?v=distance">
-  <script type="module" src="./app.mjs?v=distance"></script>
+  <link rel="stylesheet" href="./style.css?v=globe">
+  <script type="module" src="./app.mjs?v=globe"></script>
   {{VISIT_COUNTER}}
 </head>
 <body data-tool-id="{{TOOL_ID}}">
   <a class="skip" href="#main">Skip to content</a>
-  <header><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="{{SOURCE_URL}}">Source &amp; instructions ↗</a></header>
+  <header><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="{{SOURCE_URL}}">Source &amp; instructions →</a></header>
   <main id="main">
-    <p class="eyebrow">Cloudflare trace</p>
-    <h1>{{TITLE}}</h1>
-    <p class="intro">{{DESCRIPTION}}</p>
-
-    <section aria-labelledby="edge-title">
-      <h2 id="edge-title">Your edge right now</h2>
-      <p id="headline" class="headline-text" role="status" aria-live="polite">Asking Cloudflare…</p>
-      <div class="actions">
-        <button id="rerun" disabled type="button">Check again</button>
-        <a href="#results-title">See endpoint details ↓</a>
+    <div class="atlas">
+      <div class="mast">
+        <p class="eyebrow">Cloudflare &nbsp; / &nbsp; IPv4 + IPv6</p>
+        <h1>{{TITLE}}</h1>
+        <p class="intro">Which data centres answered your browser? Compare them with the closest listed centre to a place you choose.</p>
       </div>
+      <svg class="globe" viewBox="0 0 480 270" aria-hidden="true" fill="none">
+        <defs>
+          <radialGradient id="sky"><stop stop-color="#0ca1c3" stop-opacity=".46"/><stop offset="1" stop-color="#0ca1c3" stop-opacity="0"/></radialGradient>
+          <radialGradient id="ocean" cx=".31" cy=".24" r=".82"><stop stop-color="#167299"/><stop offset=".62" stop-color="#154666"/><stop offset="1" stop-color="#091c39"/></radialGradient>
+          <linearGradient id="coast" x1=".2" y1="0" x2=".7" y2="1"><stop stop-color="#63e7df"/><stop offset="1" stop-color="#20789a"/></linearGradient>
+          <clipPath id="disc"><circle cx="243" cy="135" r="108"/></clipPath>
+          <pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2.5" cy="2.5" r="1.2" fill="white"/></pattern>
+          <g id="station"><circle r="15" fill="#ffb85a" opacity=".2"/><circle r="9" fill="#071c36" stroke="#ffbd60" stroke-width="2"/><circle r="4.5" fill="#ffbd60"/></g>
+          <path id="star" d="M0-6V6M-6 0H6" stroke="#95e2ec" stroke-width="1.6"/>
+        </defs>
+        <ellipse cx="240" cy="134" rx="236" ry="134" fill="url(#sky)"/>
+        <g stroke="#a7dce5" opacity=".5">
+          <circle cx="243" cy="135" r="121" stroke-dasharray="1 6" stroke-width="3"/>
+          <ellipse cx="243" cy="135" rx="213" ry="50" transform="rotate(-16 243 135)"/>
+          <ellipse cx="243" cy="135" rx="167" ry="76" transform="rotate(24 243 135)" stroke-dasharray="4 5"/>
+        </g>
+        <circle cx="243" cy="135" r="108" fill="url(#ocean)" stroke="#84ece9" stroke-width="2.2"/>
+        <g clip-path="url(#disc)">
+          <g transform="rotate(-13 243 135)" stroke="#93e0ef" stroke-width=".9" opacity=".4">
+            <ellipse cx="243" cy="135" rx="45" ry="108"/><ellipse cx="243" cy="135" rx="86" ry="108"/>
+            <path d="M243 27V243M135 135H351M142 94Q242 126 344 94M142 175Q242 144 344 175M162 62Q243 97 324 62M162 208Q243 173 324 208"/>
+          </g>
+          <g id="continents" fill="url(#coast)" stroke="#9bfff1" stroke-width=".8" stroke-linejoin="round">
+            <path d="M138 103L156 76L178 60L186 63L211 55L224 63L212 70L197 69L195 82L209 92L216 84L214 76L234 79L239 94L229 94L218 102L210 103L197 119L191 123L193 134L185 127L179 130L181 145L191 143L185 154L195 164L182 159L165 135L156 124L153 112L142 108Z"/>
+            <path d="M189 164L203 155L223 163L230 170L250 177L240 192L231 199L222 214L223 220L211 233L206 223L211 197L196 189L191 176L185 171Z"/>
+            <path d="M214 45L245 31L277 40L269 49L250 54L236 71L228 65L232 52Z"/>
+            <path d="M281 93L286 79L304 78L298 70L284 75L289 60L304 50L342 55L361 106L344 136L330 118L319 113L310 98L301 104L294 95L295 107L285 101L275 111L267 106L270 98Z"/>
+            <path d="M277 112L299 111L316 122L321 137L337 143L317 162L311 183L294 198L288 183L290 171L282 149L263 150L253 140L256 126L266 114Z"/>
+            <path d="M265 83L271 78L275 90L268 93ZM258 88L262 85L263 92L258 93ZM327 177L321 190L317 187L320 179ZM190 59L198 50L208 48L211 53Z"/>
+          </g>
+          <circle cx="243" cy="135" r="108" fill="url(#dots)" opacity=".14"/>
+        </g>
+        <path d="M38 193C62 228 202 201 315 165S461 96 448 77" stroke="#77e4f0" stroke-width="2"/>
+        <g stroke="#ffbc58" stroke-width="2.5" stroke-linecap="round">
+          <path d="M86 122Q122 50 179 106Q233 5 287 87Q389 38 398 133"/>
+          <path stroke-dasharray="3 5" d="M179 106Q195 126 221 181Q274 184 287 87"/>
+        </g>
+        <use href="#station" x="86" y="122"/><use href="#station" x="179" y="106"/>
+        <use href="#station" x="221" y="181"/><use href="#station" x="287" y="87"/><use href="#station" x="398" y="133"/>
+        <use href="#star" x="54" y="67"/><use href="#star" x="365" y="204"/><use href="#star" x="113" y="231"/><use href="#star" x="435" y="41"/>
+        <g fill="#d5fff9"><circle cx="99" cy="46" r="2"/><circle cx="37" cy="131" r="2"/><circle cx="426" cy="182" r="2"/><circle cx="363" cy="40" r="2"/><circle cx="101" cy="207" r="4"/><circle cx="369" cy="147" r="4"/></g>
+      </svg>
+    </div>
+
+    <section aria-labelledby="edge-title" class="check-panel">
+      <div class="check-row">
+        <div>
+          <h2 id="edge-title">Your edge right now</h2>
+          <p id="headline" class="headline-text" role="status" aria-live="polite">Asking Cloudflare…</p>
+          <p id="coverage" class="muted"></p>
+        </div>
+        <div class="actions">
+          <button id="rerun" disabled type="button">Check again</button>
+          <button id="keep" disabled type="button">Keep this check</button>
+        </div>
+      </div>
+      <p id="instructions">Cloudflare receives your browser’s trace requests. Keep a check to compare connections in this tab. Your IP stays out of the comparison.</p>
+      <div id="comparison" hidden>
+        <div class="check-row">
+          <h3>Compare two checks</h3>
+          <button type="button" id="discard">Clear comparison</button>
+        </div>
+        <p id="summary" role="status"></p>
+        <table><thead><tr><th>Endpoint</th><th>Kept</th><th>Latest</th><th>Change</th></tr></thead><tbody id="pairs"></tbody></table>
+      </div>
+      <nav class="shortcuts" aria-label="Check results">
+        <a href="#map-title">Explore map ↓</a>
+        <a href="#results-title">See endpoint details ↓</a>
+        <a href="#history-title">History ↓</a>
+      </nav>
     </section>
 
-    <section aria-labelledby="map-title">
+    <section class="cartography" aria-labelledby="map-title">
       <div class="map-controls">
-        <h2 id="map-title">Where did your requests land?</h2>
-        <label>Map area <select id="view"><option value="north-america">North America</option><option value="world">World</option></select></label>
+        <h2 id="map-title" tabindex="-1">Where did your requests land?</h2>
+        <button id="overview" type="button">Show all answers</button>
       </div>
-      <p class="map-tip">Choose a dot to zoom in. Compare the centres that answered with the ones closest to a place you choose.</p>
-      <div class="origin-controls"><label>Measure from <select id="origin"></select></label>
+      <div class="origin-controls">
+        <label>Map area <select id="view"><option value="north-america">North America</option><option value="world">World</option></select></label>
+        <label>Measure from <select id="origin"></select></label>
         <span id="coords" hidden><label>Latitude <input id="latitude" type="number" step="any" min="-90" max="90"></label>
         <label>Longitude <input id="longitude" type="number" step="any" min="-180" max="180"></label></span>
-        <a href="#nearby">See distances ↓</a></div>
+        <a href="#nearby">See distances ↓</a>
+      </div>
+      <p class="map-tip">Choose a dot or a city to zoom in. The orange ring marks the starting point.</p>
+      <div class="map-grid">
+      <div>
       <div id="map" class="map" role="img" aria-label="Approximate locations of Cloudflare data centres"></div>
       <p id="boundary-error" role="status" hidden>Country outlines could not load. The dots still show approximate locations. Reload to try again.</p>
       <div class="legend"><span class="answered home" id="local-key"></span><span class="answered away" id="away-key">Answered elsewhere</span><span class="other">Other listed centres</span></div>
       <p id="map-summary" aria-live="polite"></p>
-      <h3 id="nearby">Did the closest centre answer?</h3>
+      </div>
+      <div class="ranks">
+      <h3 tabindex="-1" id="nearby">Did the closest centre answer?</h3>
       <p id="distance-note" aria-live="polite"></p><ol id="distances"></ol>
+      </div>
+      </div>
       <p>These are straight-line distances to airport reference points. Your provider’s routing can favour a more distant centre. Distance alone cannot tell you which is faster or where traffic travelled.</p>
       <p><a href="./canadian-codes/">Decode Canadian centre names</a> · <a href="https://coolcode.ca/colocheck/">Measure response times</a> · <a href="https://coolcode.ca/ispreportcard/">Compare Canadian providers</a></p>
       <p class="small muted">Dots use the airports associated with each code. Facility locations are approximate. Small islands and some borders are simplified or omitted. <a href="https://www.naturalearthdata.com/downloads/110m-cultural-vectors/110m-admin-0-countries/">Natural Earth country outlines, 1:110m</a>.</p>
@@ -60,7 +134,7 @@
     </section>
 
     <section aria-labelledby="history-title">
-      <h2 id="history-title">Your history</h2>
+      <h2 id="history-title" tabindex="-1">Your history</h2>
       <label class="inline"><input type="checkbox" id="remember"> Remember my results in this browser</label>
       <p id="history-summary" class="muted">Off. Turn it on and revisit over days to see whether your edge moves.</p>
       <div class="table-wrap"><table id="history" hidden><thead><tr><th scope="col">Endpoint</th><th scope="col">Data centres seen</th><th scope="col">Changes</th></tr></thead><tbody></tbody></table></div>
