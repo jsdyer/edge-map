@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="{{DESCRIPTION}}">
+  <title>Cloudflare Data Centre and IPv4 vs IPv6 Latency Check · CoolCode</title>
+  <link rel="canonical" href="https://coolcode.ca/colocheck/">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.mjs"></script>
+  {{VISIT_COUNTER}}
+</head>
+<body data-tool-id="{{TOOL_ID}}">
+  <a class="skip" href="#main">Skip to content</a>
+  <header><a href="../">← Edge Map</a><a href="{{SOURCE_URL}}">Source &amp; instructions →</a></header>
+  <main id="main">
+    <div class="console">
+      <div class="intro-copy">
+        <p class="eyebrow">Cloudflare <span>·</span> Edge timing</p>
+        <h1>{{TITLE}}</h1>
+        <p class="intro">{{DESCRIPTION}}</p>
+      </div>
+      <nav aria-label="Colo Check shortcuts">
+        <a href="#run-title">Run a check</a>
+        <a href="#lookup">Look up a code</a>
+        <a href="#saved-title" id="saved-link" hidden>Saved runs</a>
+      </nav>
+    </div>
+
+    <section class="setup" aria-labelledby="run-title">
+      <div class="live">
+        <h2 id="run-title" tabindex="-1">Run a check</h2>
+        <p class="small">Each check contacts Cloudflare and any sites you add. An unreadable first request stops that address early.</p>
+        <div class="actions launch">
+          <label for="samples">Requests per address<select id="samples"></select></label>
+          <button type="button" id="run" disabled>Check my connection</button>
+          <button id="stop" type="button" class="quiet-btn" hidden>Stop check</button>
+        </div>
+        <details>
+          <summary>Add Cloudflare-hosted sites (optional)</summary>
+          <label for="custom">Sites, one per line</label>
+          <textarea id="custom" rows="3" spellcheck="false" placeholder="example.ca"></textarea>
+          <p class="small">Many sites block cross-site reads. This can lead to “No readable answer”.</p>
+        </details>
+      </div>
+      <div class="demo">
+        <h3>Try a simulated run</h3>
+        <p class="small">Explore sample timings without contacting test addresses.</p>
+        <div id="examples" class="examples"></div>
+      </div>
+      <p id="status" role="status" aria-live="polite"></p>
+      <noscript><p>This tool needs JavaScript to run the checks from your browser.</p></noscript>
+    </section>
+
+    <section id="result" tabindex="-1" aria-labelledby="result-title" hidden>
+      <h2 id="result-title">Result</h2>
+      <p class="verdict" id="verdict"></p>
+      <p id="comparison"></p>
+      <h3>How long did each reply take?</h3>
+      <p>Compare HTTPS timings on a fixed scale. Open an address to see every request. The summary and saved runs always use all readable replies.</p>
+      <div class="view" role="group" aria-label="Requests included in timing bars">
+        <button type="button" data-window="all" aria-pressed="true">All replies</button>
+        <button type="button" data-window="first" aria-pressed="false">First request</button>
+        <button type="button" data-window="later" aria-pressed="false">Later replies</button>
+      </div>
+      <p id="timing-note" class="small" role="status"></p>
+      <div id="timings"></div>
+      <button id="csv" class="quiet-btn">Download requests without client IP addresses (.csv)</button>
+      <h3>What answered?</h3>
+      <p>Each row names the last readable reply. The median includes all readable replies for that address. A highlighted row means at least one reply placed the client in the home country and the answering centre elsewhere.</p>
+      <label id="reveal-wrap"><input type="checkbox" id="reveal"> Show full IP addresses on this screen</label>
+      <div class="table-wrap"><table id="table"></table></div>
+      <p class="small" id="footnote"></p>
+      <p class="small">These checks identify the answering edge. They cannot trace intermediate hops, pinpoint an ISP handoff or show where data is stored. A DNS hostname here receives an HTTPS request. DNS lookup speed can differ.</p>
+      <form id="save-form" class="save">
+        <label for="save-label">Save this run on this device</label>
+        <p class="small">Use different labels for home, work or VPN checks to compare their medians later. Avoid sensitive names.</p>
+        <div class="row"><input id="save-label" maxlength="60" placeholder="e.g. Home fibre, Rogers 5G"><button type="submit">Save</button></div>
+      </form>
+    </section>
+
+    <section id="saved" aria-labelledby="saved-title" hidden>
+      <h2 id="saved-title" tabindex="-1">Saved runs</h2>
+      <div id="compare-saved" hidden><h3>What changed between two checks?</h3>
+        <div class="pair"><label>Earlier or baseline run<select id="baseline"></select></label><label>Compare with<select id="candidate"></select></label></div>
+        <p class="small">Differences compare the second median with the first for the same address. Changes can reflect connection setup, network load, browser reuse or a different answering centre.</p>
+        <div class="table-wrap"><table id="deltas"></table></div>
+      </div>
+      <div class="table-wrap"><table id="saved-table"></table></div>
+      <div class="actions">
+        <button type="button" class="quiet-btn" id="export">Export runs (.json)</button>
+        <button type="button" class="quiet-btn" id="clear">Delete all saved runs</button>
+      </div>
+    </section>
+
+    <div class="restore">
+      <label class="quiet-btn file">Import runs<input type="file" id="import" accept="application/json,.json" aria-label="Import runs"></label>
+      <span class="small" id="import-note" role="status">Restore a JSON export on this device.</span>
+    </div>
+    <section><h2>Look up a data centre code</h2>
+      <p id="directory-source" class="small"></p>
+      <label>Code, city or country <input type="search" id="lookup" placeholder="YVR, Halifax or Canada"></label>
+      <div id="suggestions" class="examples"></div><p id="matches" role="status"></p><ul id="directory"></ul>
+      <button id="more" hidden>Show more locations</button>
+      <p class="small">The directory identifies codes. A listed location may be unavailable or serve other networks.</p>
+    </section>
+    <p><a href="https://coolcode.ca/edge-map/">Map the data centres serving IPv4 and IPv6 and keep a history of location changes</a>.</p>
+    <aside aria-label="Privacy and sources"><strong>What leaves your browser.</strong> The check makes ordinary HTTPS requests from your browser to Cloudflare's diagnostic page (<code>/cdn-cgi/trace</code>) on the addresses listed, plus any sites you add. Cloudflare sees your IP address, as it does for any site it serves. Test results stay in this tab unless you save or download them. Full client addresses are hidden unless you reveal them. Saved runs keep only the network prefix (/24 or /48), and only in this browser, under <code>coolcode:colocheck:runs</code>. Labels and custom hostnames are included in saved runs. Keep sensitive information out of labels. Data-centre names come from Cloudflare’s published location list and a bundled fallback.</aside>
+  </main>
+  <footer>Part of <a href="https://coolcode.ca/">the CoolCode collection</a>. {{ISSUE_LINK}}</footer>
+</body>
+</html>

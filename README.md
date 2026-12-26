@@ -7,6 +7,7 @@ browser. Published at `coolcode.ca/edge-map/`.
 ## Using the tool
 
 <!-- coolcode:guide -->
+Check the response time next to each centre, then use Colo Check to compare several requests on two networks.
 Measure from Langley, another city or coordinates you enter locally. Compare the nearest airport points with the centres that answered, then follow a Canadian code to its airport record. The large labelled dots show which Cloudflare centres answered your browser over IPv4 or IPv6. Choose World or North America, then select a dot or a city for a closer look. Locations use nearby airports. Turn on “Remember my results in this browser” to compare checks over time and download a CSV. Saved history excludes your IP address.
 <!-- /coolcode:guide -->
 
@@ -16,7 +17,7 @@ only endpoints that answered both times. Clear it or reload to forget the
 kept codes. This works with history off. After zooming, **Show all answers**
 returns to the overview without sending another request.
 
-[Compare response times over IPv4 and IPv6 and save labelled network runs](https://coolcode.ca/colocheck/).
+[Compare response times over IPv4 and IPv6 and save labelled network runs](https://coolcode.ca/edge-map/colocheck/).
 
 Each endpoint can fail on its own: the IPv6 one fails on networks without IPv6,
 and **This page's own domain** only answers when coolcode.ca is proxied through
@@ -100,3 +101,23 @@ a missing trace response does not prove a site is outside Cloudflare. Stored
 history is opt-in, contains no IP addresses, and is validated when restored.
 If browser storage fails, the page says the check was not saved. No scheduled
 collector or watchdog dispatch is needed for these browser-only checks.
+
+## Colo Check
+
+[Open Colo Check](https://coolcode.ca/edge-map/colocheck/) · [Implementation and data sources](merged/colocheck/README.md)
+
+This repository now builds and publishes both views. Edit the feature in `merged/colocheck/web`.
+Keep the original `colocheck` measurement ID and saved preferences. The parent build
+includes the feature under `/edge-map/colocheck/`. Run the parent tests and build above
+and check the feature by running the following commands from this repository.
+
+```sh
+cd merged/colocheck
+node --test tests/*.test.mjs
+python3 -m unittest discover -s tests
+python3 scripts/build.py
+```
+
+The Pages workflow publishes both from main. The previous top-level route is retained
+for bookmarks. The nested build uses the legacy manifest internally so existing saved
+settings and tests remain compatible.

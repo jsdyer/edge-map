@@ -33,10 +33,11 @@ async function fetchTrace(endpoint) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), config.timeout_seconds * 1000);
   try {
+    const started = performance.now();
     const response = await fetch(endpoint.url, { cache: 'no-store', signal: controller.signal, credentials: 'omit' });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const trace = parseTrace(await response.text());
-    return { endpoint, trace, description: describe(trace, config.colos, config.home_country) };
+    return { endpoint, trace, elapsed: Math.round(performance.now() - started), description: describe(trace, config.colos, config.home_country) };
   } catch (error) {
     const reason = error.name === 'AbortError' ? 'timed out'
       : /Cloudflare trace|HTTP 404/.test(error.message) ? 'trace unavailable at this URL'
@@ -64,7 +65,7 @@ function renderResults() {
     if (result.endpoint.note) name.append(el('br'), el('span', result.endpoint.note, { class: 'muted small' }));
     tr.append(name);
     if (result.error) {
-      tr.append(el('td', `No answer: ${result.error}`, { colspan: '3', class: 'muted' }));
+      tr.append(el('td', `No answer: ${result.error}`, { colspan: '4', class: 'muted' }));
     } else {
       const d = result.description;
       const where = el('td');
@@ -72,7 +73,7 @@ function renderResults() {
       if (d.detour) where.append(el('br'), el('span', `Cloudflare locates your IP in ${countryName(config.home_country)}; this edge is outside it.`, { class: 'warn small' }));
       const ip = result.trace.ip ?? '';
       tr.append(where, el('td', `${showIp ? ip : maskIp(ip)} (IPv${d.version ?? '?'}, ${d.visitorCountry ?? '??'})`, { class: 'mono' }),
-        el('td', [d.http, d.tls, d.warp === 'on' ? 'WARP' : null, d.gateway === 'on' ? 'Gateway' : null, d.kex].filter(Boolean).join(' · ')));
+        el('td', [d.http, d.tls, d.warp === 'on' ? 'WARP' : null, d.gateway === 'on' ? 'Gateway' : null, d.kex].filter(Boolean).join(' · ')), el('td', result.elapsed + ' ms', {class:'mono'}));
     }
     body.append(tr);
   }

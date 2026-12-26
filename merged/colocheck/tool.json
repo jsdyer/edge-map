@@ -1,0 +1,27 @@
+{
+  "id": "colocheck",
+  "title": "Colo Check",
+  "description": "See which Cloudflare data centres answer your browser. Compare IPv4 and IPv6 timings, inspect each request and track changes between networks.",
+  "category": "liminal-tools",
+  "tags": [
+    "cloudflare",
+    "colo",
+    "data centre",
+    "latency",
+    "ipv6",
+    "routing",
+    "boomerang",
+    "cdn",
+    "peering",
+    "canada"
+  ],
+  "icon": "radar",
+  "url": "/colocheck/",
+  "source": "https://github.com/jsdyer/colocheck",
+  "hosting": "project",
+  "access": "browser",
+  "data_info": {
+    "mode": "live",
+    "detail": "Your browser reads Cloudflare's /cdn-cgi/trace page from several addresses; data-centre names come from Cloudflare's published location list."
+  }
+}

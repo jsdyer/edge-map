@@ -7,7 +7,7 @@
   <title>Cloudflare Data Centre Map &amp; History · CoolCode</title>
   <link rel="canonical" href="https://coolcode.ca/edge-map/">
   <link rel="stylesheet" href="./style.css?v=globe">
-  <script type="module" src="./app.mjs?v=globe"></script>
+  <script type="module" src="./app.mjs?v=timings"></script>
   {{VISIT_COUNTER}}
 </head>
 <body data-tool-id="{{TOOL_ID}}">
@@ -89,6 +89,7 @@
         <a href="#map-title">Explore map ↓</a>
         <a href="#results-title">See endpoint details ↓</a>
         <a href="#history-title">History ↓</a>
+        <a href="./colocheck/">Colo Check · Compare timings →</a>
       </nav>
     </section>
 
@@ -118,16 +119,17 @@
       </div>
       </div>
       <p>These are straight-line distances to airport reference points. Your provider’s routing can favour a more distant centre. Distance alone cannot tell you which is faster or where traffic travelled.</p>
-      <p><a href="./canadian-codes/">Decode Canadian centre names</a> · <a href="https://coolcode.ca/colocheck/">Measure response times</a> · <a href="https://coolcode.ca/ispreportcard/">Compare Canadian providers</a></p>
+      <p><a href="./canadian-codes/">Decode Canadian centre names</a> · <a href="https://coolcode.ca/edge-map/colocheck/">Measure response times</a> · <a href="https://coolcode.ca/ispreportcard/">Compare Canadian providers</a></p>
       <p class="small muted">Dots use the airports associated with each code. Facility locations are approximate. Small islands and some borders are simplified or omitted. <a href="https://www.naturalearthdata.com/downloads/110m-cultural-vectors/110m-admin-0-countries/">Natural Earth country outlines, 1:110m</a>.</p>
     </section>
 
     <section aria-labelledby="results-title">
       <h2 id="results-title" tabindex="-1">Endpoint details</h2>
+      <p>Each time covers one full browser request, including connection setup when needed. <a href="./colocheck/">Repeat the test in Colo Check</a> to compare medians or save two labelled runs.</p>
       <label class="inline"><input type="checkbox" id="show-ip"> Show my IP address</label>
       <div class="table-wrap">
         <table id="results">
-          <thead><tr><th scope="col">Endpoint</th><th scope="col">Data centre</th><th scope="col">Your IP</th><th scope="col">Connection</th></tr></thead>
+          <thead><tr><th scope="col">Endpoint</th><th scope="col">Data centre</th><th scope="col">Your IP</th><th scope="col">Connection</th><th scope="col">Request time</th></tr></thead>
           <tbody></tbody>
         </table>
       </div>
@@ -141,7 +143,7 @@
       <div class="actions"><a id="history-csv" class="button" hidden download="edge-map-history.csv">Download CSV</a><button id="history-clear" type="button" hidden>Clear history</button></div>
     </section>
 
-    <p><a href="https://coolcode.ca/colocheck/">Compare response times over IPv4 and IPv6 and save labelled network runs</a>.</p>
+    <p><a href="https://coolcode.ca/edge-map/colocheck/">Compare response times over IPv4 and IPv6 and save labelled network runs</a>.</p>
     <aside aria-label="Privacy"><strong>What leaves your browser.</strong> Your browser asks each Cloudflare endpoint for its trace, the same small request any Cloudflare site sees. The shared CoolCode counter records aggregate tool visits; your trace and history are not uploaded to it. Your IP address is hidden unless you choose to show it. History is off by default; when on, it is stored only in this browser (<code>coolcode:edge-map:history</code>) and records data centre codes, not your IP.</aside>
     <noscript><p>This tool needs JavaScript to ask Cloudflare.</p></noscript>
   </main>

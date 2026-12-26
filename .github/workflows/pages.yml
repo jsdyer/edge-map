@@ -26,6 +26,14 @@ jobs:
         run: node --test tests/*.test.mjs
       - name: Test the builder
         run: python3 -m unittest discover -s tests -v
+      - name: Test Colo Check
+        working-directory: merged/colocheck
+        run: |
+          node --test tests/*.test.mjs
+          python3 -m unittest discover -s tests
+      - name: Update timing view location labels with a dated fallback
+        if: github.event_name != 'pull_request'
+        run: node merged/colocheck/scripts/locations.mjs
       - name: Build the static application
         run: python3 scripts/build.py
       - name: Check whether the tool has been initialized

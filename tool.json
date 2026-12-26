@@ -1,7 +1,7 @@
 {
   "id": "edge-map",
   "title": "Edge Map",
-  "description": "Did the closest Cloudflare centre answer? Compare IPv4 and IPv6 on a world map, measure distances from your town and decode Canadian airport codes.",
+  "description": "Compare Cloudflare centres and request times over IPv4 and IPv6. Explore the map, measure distances from your town and save labelled timing runs.",
   "category": "liminal-tools",
   "tags": [
     "cloudflare",
@@ -12,7 +12,13 @@
     "data centres",
     "airport codes",
     "edge",
-    "canada"
+    "canada",
+    "Colo Check",
+    "colo",
+    "data centre",
+    "latency",
+    "boomerang",
+    "peering"
   ],
   "icon": "radar",
   "url": "/edge-map/",

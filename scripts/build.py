@@ -6,6 +6,8 @@ from pathlib import Path
 import re
 import shutil
 import tempfile
+import subprocess
+import sys
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -38,6 +40,20 @@ def metadata(root=ROOT):
     if source.scheme != "https" or not source.hostname or source.username is not None or any(c.isspace() for c in tool["source"]) or "\\" in tool["source"]:
         raise ValueError("source must be an HTTPS URL without credentials or whitespace")
     return tool
+
+
+def publish_colocheck(root, stage):
+    """Package the independent feature without changing the public counter ID."""
+    feature = root / 'merged' / 'colocheck'
+    subprocess.run([sys.executable, 'scripts/build.py'], cwd=feature, check=True)
+    target = stage / 'colocheck'
+    shutil.copytree(feature / 'dist', target, ignore=shutil.ignore_patterns('.nojekyll'))
+    for page in target.rglob('*.html'):
+        html = page.read_text(encoding='utf-8')
+        html = html.replace('https://coolcode.ca/colocheck/', 'https://coolcode.ca/edge-map/colocheck/')
+        html = html.replace('https://github.com/jsdyer/colocheck', 'https://github.com/jsdyer/edge-map/tree/main/merged/colocheck')
+        html = html.replace('/report/?tool=colocheck', '/report/?tool=edge-map')
+        page.write_text(html, encoding='utf-8')
 
 
 def build(root=ROOT):
@@ -89,9 +105,11 @@ def build(root=ROOT):
 <link rel="canonical" href="{url}canadian-codes/"><link rel="stylesheet" href="../style.css">{reporting['{{VISIT_COUNTER}}']}</head>
 <body data-tool-id="edge-map"><main><a href="../">← Edge Map</a><h1>What does that three-letter code mean?</h1>
 <p>If Edge Map says YVR over IPv4 and SEA over IPv6, the two requests reached centres labelled Vancouver and Seattle. A code identifies the centre that answered that request. It cannot tell you which cities the packets crossed.</p>
-<p>Cloudflare uses airport codes as location labels. The airport gives us a point to plot. The facility can be elsewhere in the area. Pick a Canadian example to compare distances or <a href="https://coolcode.ca/colocheck/">compare response times</a>.</p>
+<p>Cloudflare uses airport codes as location labels. The airport gives us a point to plot. The facility can be elsewhere in the area. Pick a Canadian example to compare distances or <a href="https://coolcode.ca/edge-map/colocheck/">compare response times</a>.</p>
 <ul>{''.join(rows)}</ul><a href="https://www.cloudflare.com/network/">Cloudflare network</a> · <a href="/">CoolCode.ca</a></main></body></html>""",encoding='utf-8')
-            (stage/'sitemap.xml').write_text(f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>{url}</loc></url><url><loc>{url}canadian-codes/</loc></url></urlset>')
+            (stage/'sitemap.xml').write_text(f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>{url}</loc></url><url><loc>{url}canadian-codes/</loc></url><url><loc>{url}colocheck/</loc></url></urlset>')
+            if root == ROOT or (root / 'merged/colocheck').is_dir():
+                publish_colocheck(root, stage)
         (stage / ".nojekyll").touch()
         if output.exists():
             shutil.rmtree(output)
